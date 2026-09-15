@@ -1,0 +1,11 @@
+# 只公開網站需要的檔案（index.html, app.js, styles.css, 圖片/, 表單/）
+# 其他所有東西（真實報帳文件、個人資料）一律不進版控
+*
+!.gitignore
+!index.html
+!app.js
+!styles.css
+!圖片/
+!圖片/**
+!表單/
+!表單/**
