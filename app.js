@@ -458,12 +458,24 @@ renderFaqList();
 bindFaqInteractions();
 filterFaqs();
 
+function scrollToFaq() {
+  document.querySelector('#faq').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
 searchInput.addEventListener('input', filterFaqs);
+searchInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    filterFaqs();
+    scrollToFaq();
+  }
+});
 document.querySelectorAll('.quick-search').forEach((button) => {
   button.addEventListener('click', () => {
     searchInput.value = button.dataset.search;
     searchInput.focus();
     filterFaqs();
+    scrollToFaq();
   });
 });
 
