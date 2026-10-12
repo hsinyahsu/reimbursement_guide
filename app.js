@@ -1,16 +1,31 @@
 const decisionData = {
-  'lecture-fee': {
-    title: '演講/出席費',
+  'lecture-fee-external': {
+    title: '演講/出席/審查費（非校內老師）',
     description: '支付給受邀演講者、講師或外部專家的授課與演講/出席費用。',
     options: [{
-      name: '演講/出席費',
+      name: '演講/出席費/審查費',
       docs: ['支出憑證黏存單', '演講邀請或議程', '講師資料', '領據文件', '建檔文件（匯款通知書＋存摺封面影本，僅無建檔講者需要）'],
       steps: [
         '確認演講活動與講者身份：至領據專家系統－校外人員稅籍資料維護查詢，有資料＝曾建檔，無資料＝無建檔',
+        '黏存單作法：主計系統－新增酬勞，新增完後用請購編號進領據專家系統－領據列印，印出工提二代健保的費用，再進主計系統－新增非酬勞（公提健保的受款人要填 NTHU44），最後把兩個請購單號（酬勞＆公提健保）進領據專家系統－領據列印，列印出來，會有一張兩頁的黏存單，老師簽名、所長簽名，送主計完工',
         '有建檔講者：講者在領據文件上簽名，主計系統做好黏存單，再到領據專家系統－領據資料維護填妥內容並列印領據，領據與黏存單一起送主計室',
         '無建檔講者：先跟講者索取匯款通知書與存摺封面影本，送到出納組建檔（不須所長簽名），約兩三天後建檔完成，即可在領據專家系統－校外人員稅籍資料維護中填妥講者資料，接著同「有建檔講者」流程送出'
       ],
       tips: '有建檔與無建檔的差別只在於建檔本身，曾經在清大建過檔的講者就永遠不用再建一次檔；若講者剛好是 EMBA 學員、已有學號，也不用另外建檔，可以先問清楚有沒有人剛好是 EMBA 學員。'
+    }]
+  },
+  'lecture-fee-internal': {
+    title: '演講/出席/審查費（校內老師）',
+    description: '支付給校內編制內老師的出席/審查費用。',
+    options: [{
+      name: '出席/審查費',
+      docs: ['這個路徑會從老師的校務系統的電子表單出發，不需要做紙本文件'],
+      steps: [
+        '確認老師為校內的編制內老師',
+        '若報帳對象是校內老師，需從老師的校務系統－電子表單－計畫－新增共同主持人',
+        '填妥新增共同主持人的頁面，以共同主持人的月薪支付其他老師酬勞'
+      ],
+      tips: '校內老師的酬勞給付方式比較特別，如果有其他更特別的需求，請直接洽詢主計室！'
     }]
   },
   meal: {
@@ -223,7 +238,7 @@ decisionData['salary-accounting'] = {
 };
 
 const decisionTypeMap = {
-  compensation: { source: 'lecture-fee' },
+  compensation: { source: 'lecture-fee-external' },
   office: { source: 'office-supplies' },
   software: { source: 'software-with-id' }
 };
@@ -364,7 +379,7 @@ subtypeButtons.forEach((button) => {
   });
 });
 
-renderDecision('lecture-fee');
+renderDecision('lecture-fee-external');
 
 function toggleExampleHover(trigger) {
   const wasOpen = trigger.classList.contains('is-open');
