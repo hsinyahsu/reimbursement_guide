@@ -39,7 +39,10 @@ const decisionData = {
         '手寫收據：完全不能修改，如果有錯就要重新開一張；項目都要寫清楚（日期、餐點、金額、總額等）；數字大寫要先查清楚寫法，不然寫壞就整張沒救',
         '支出憑證黏存單：人數、時間、地點、事由，請全部寫清楚'
       ],
-      tips: '每個計畫對飲品的管制不太一樣，如果不確定能不能報可以先送送看。'
+      tips: [
+        '每個計畫對飲品的管制不太一樣，如果不確定能不能報可以先送送看。',
+        '有時候會超出用餐金額上限，例如 10 人金額上限是 1200，但用餐總費用是 1300，這時只需要在黏存單的發票金額旁邊寫上「實支：1200」，並且在主計系統都以 1200 核銷就可以了！'
+      ]
     }]
   },
   'office-supplies': {
@@ -75,15 +78,20 @@ const decisionData = {
     options: [{
       name: '6000–9999 的物品',
       account: '3201（辦公事務用品）',
-      reason: '價格區間在 6000–10000 的東西，這個申報小痛苦。',
-      docs: ['發票', '支出憑證黏存單', '特定消耗品申報單'],
+      reason: '價格區間在 6000–9999 的東西，這個申報小痛苦。',
+      docs: ['發票', '支出憑證黏存單', '物品申報單'],
       steps: [
         '先做好支出憑證黏存單',
         '在老師的校務系統－新增財務申報－物品申報－新增，全部填完即申報完成',
         '申報完之後列印兩份出來，申報單、黏存單共三份一起送件',
         '先會保管組再送主計室'
       ],
-      tips: '在物品申報單裡面遇到不會填的，請先看右上角的填表說明；仍不會填的話，請直接求救保管組，不要自己亂填，不然退件會退到昏頭！！！'
+      tips: [
+        '在物品申報單裡面遇到不會填的，請先看右上角的填表說明；仍不會填的話，請直接求救保管組，不要自己亂填，不然退件會退到昏頭！！！',
+        'PChome 的全名是「網路家庭國際資訊股份有限公司」。',
+        '財產中文名稱就不要出現英文，反之亦同。',
+        '經費來源代碼同經費代號，類似「114M10……」的計畫就會是 M 類計畫，經費代號就會是「M」開頭。'
+      ]
     }]
   },
   'property-10000-plus': {
@@ -92,15 +100,20 @@ const decisionData = {
     options: [{
       name: '10000 以上的財產',
       account: '待確認',
-      reason: '價格區間在 6000–10000 的東西，這個申報中等痛苦。',
-      docs: ['發票', '支出憑證黏存單', '特定消耗品申報單'],
+      reason: '價格區間在 10000 以上的東西，這個申報中等痛苦。',
+      docs: ['發票', '支出憑證黏存單', '財產申報單'],
       steps: [
         '先做好支出憑證黏存單',
         '在老師的校務系統－新增財產申報－財產申報－新增，全部填完即申報完成',
         '申報完之後列印兩份出來，申報單、黏存單共三份一起送件',
         '先會保管組再送主計室'
       ],
-      tips: '在財產申報單裡面遇到不會填的，請先看右上角的填表說明；仍不會填的話，請直接求救保管組，不要自己亂填，不然退件會退到昏頭！！！'
+      tips: [
+        '在財產申報單裡面遇到不會填的，請先看右上角的填表說明；仍不會填的話，請直接求救保管組，不要自己亂填，不然退件會退到昏頭！！！',
+        'PChome 的全名是「網路家庭國際資訊股份有限公司」。',
+        '財產中文名稱就不要出現英文，反之亦同。',
+        '經費來源代碼同經費代號，類似「114M10……」的計畫就會是 M 類計畫，經費代號就會是「M」開頭。'
+      ]
     }]
   },
   'software-with-id': {
@@ -354,7 +367,9 @@ function renderDecision(documentKey) {
               ${renderListItems(option.extra.items)}
             </ul>
           </div>` : ''}
-          <div class="tip-box">${option.tips}</div>
+          <div class="tip-box">${Array.isArray(option.tips)
+            ? `<ol class="tip-list">${option.tips.map((tip) => `<li>${tip}</li>`).join('')}</ol>`
+            : option.tips}</div>
         </article>
       `
     )
@@ -381,20 +396,93 @@ subtypeButtons.forEach((button) => {
 
 renderDecision('lecture-fee-external');
 
-function toggleExampleHover(trigger) {
-  const wasOpen = trigger.classList.contains('is-open');
-  document.querySelectorAll('.example-hover.is-open').forEach((el) => el.classList.remove('is-open'));
-  if (!wasOpen) trigger.classList.add('is-open');
+// ===== 圖片燈箱：點範例連結 → 全畫面顯示圖片，Esc / 點背景 / ✕ 關閉 =====
+const lightbox = document.createElement('dialog');
+lightbox.className = 'lightbox';
+lightbox.setAttribute('aria-label', '範例圖片');
+lightbox.innerHTML = `
+  <button type="button" class="lightbox-close" aria-label="關閉">×</button>
+  <figure class="lightbox-figure">
+    <img src="" alt="">
+    <figcaption></figcaption>
+  </figure>`;
+document.body.appendChild(lightbox);
+const lightboxImg = lightbox.querySelector('img');
+const lightboxCaption = lightbox.querySelector('figcaption');
+
+function openLightbox(src, alt) {
+  lightboxImg.src = src;
+  lightboxImg.alt = alt;
+  lightboxCaption.textContent = alt;
+  lightbox.showModal();
 }
+
+// ===== 側邊抽屜：點範例連結 → 圖片從左側滑出，可邊看步驟邊對照 =====
+// 抽屜開著時點別的範例會直接換圖；點抽屜裡的圖片 → 開燈箱看大圖
+const drawer = document.createElement('aside');
+drawer.className = 'example-drawer';
+drawer.setAttribute('aria-label', '範例圖片');
+drawer.setAttribute('aria-hidden', 'true');
+drawer.innerHTML = `
+  <div class="drawer-head">
+    <span class="drawer-title">範例</span>
+    <button type="button" class="drawer-close" aria-label="關閉範例">×</button>
+  </div>
+  <button type="button" class="drawer-zoom" aria-label="放大圖片">
+    <img src="" alt="">
+  </button>
+  <p class="drawer-caption"></p>
+  <p class="drawer-hint">點圖片可放大 · Esc 關閉</p>`;
+document.body.appendChild(drawer);
+const drawerImg = drawer.querySelector('img');
+const drawerCaption = drawer.querySelector('.drawer-caption');
+let activeTrigger = null;
+
+function openDrawer(trigger) {
+  const sourceImg = trigger.querySelector('.hover-preview img');
+  if (!sourceImg) return;
+  drawerImg.src = sourceImg.getAttribute('src');
+  drawerImg.alt = sourceImg.alt;
+  drawerCaption.textContent = sourceImg.alt;
+  if (activeTrigger) activeTrigger.classList.remove('is-active');
+  activeTrigger = trigger;
+  trigger.classList.add('is-active');
+  drawer.classList.add('is-open');
+  drawer.setAttribute('aria-hidden', 'false');
+}
+
+function closeDrawer() {
+  drawer.classList.remove('is-open');
+  drawer.setAttribute('aria-hidden', 'true');
+  if (activeTrigger) {
+    activeTrigger.classList.remove('is-active');
+    activeTrigger.focus();
+    activeTrigger = null;
+  }
+}
+
 decisionOptions.addEventListener('click', (event) => {
   const trigger = event.target.closest('.example-hover');
   if (!trigger) return;
-  event.stopPropagation();
-  toggleExampleHover(trigger);
+  // 再點一次同一個連結 → 收起抽屜
+  if (trigger === activeTrigger && drawer.classList.contains('is-open')) closeDrawer();
+  else openDrawer(trigger);
 });
-document.addEventListener('click', () => {
-  document.querySelectorAll('.example-hover.is-open').forEach((el) => el.classList.remove('is-open'));
+
+drawer.querySelector('.drawer-close').addEventListener('click', closeDrawer);
+drawer.querySelector('.drawer-zoom').addEventListener('click', () => {
+  openLightbox(drawerImg.getAttribute('src'), drawerImg.alt);
 });
+document.addEventListener('keydown', (event) => {
+  // 燈箱開著時，Esc 只關燈箱，抽屜保留
+  if (event.key === 'Escape' && !lightbox.open && drawer.classList.contains('is-open')) closeDrawer();
+});
+
+// 點圖片以外的地方（背景、說明文字、✕）都關閉
+lightbox.addEventListener('click', (event) => {
+  if (event.target !== lightboxImg) lightbox.close();
+});
+lightbox.addEventListener('close', () => { lightboxImg.src = ''; });
 
 function renderCategoryTabs() {
   const counts = { all: faqData.length };
@@ -433,12 +521,9 @@ function bindFaqInteractions() {
 
   categoryButtons.forEach((button) => {
     button.addEventListener('click', () => {
-      activeCategory = button.dataset.category;
-      categoryButtons.forEach((category) => {
-        const isActive = category === button;
-        category.classList.toggle('active', isActive);
-        category.setAttribute('aria-selected', String(isActive));
-      });
+      // 點任何分類 = 想換個角度看 → 解開搜尋，只用分類篩選
+      searchInput.value = '';
+      setCategory(button.dataset.category);
       filterFaqs();
     });
   });
@@ -453,8 +538,60 @@ function bindFaqInteractions() {
   });
 }
 
+function setCategory(category) {
+  activeCategory = category;
+  categoryButtons.forEach((button) => {
+    const isActive = button.dataset.category === category;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-selected', String(isActive));
+  });
+}
+
+// ===== 搜尋狀態：讓使用者在 FAQ 區也看得到「目前正在搜尋什麼」，並能一鍵清除 =====
+// 1. 分類標籤下方的「搜尋「xxx」✕」標籤（只在有搜尋時出現）
+const searchStatus = document.createElement('div');
+searchStatus.className = 'search-status';
+searchStatus.hidden = true;
+searchStatus.innerHTML = `
+  <button type="button" class="search-chip" aria-label="清除搜尋">
+    搜尋「<span class="search-chip-text"></span>」<span class="search-chip-x" aria-hidden="true">✕</span>
+  </button>`;
+categoryTabsEl.insertAdjacentElement('afterend', searchStatus);
+const searchChipText = searchStatus.querySelector('.search-chip-text');
+
+// 3. 找不到結果時，給一個「顯示全部問題」的出口
+emptyState.insertAdjacentHTML('beforeend', '<br><button type="button" class="empty-reset">清除搜尋，顯示全部問題</button>');
+
+function clearSearch() {
+  searchInput.value = '';
+  setCategory('all');
+  filterFaqs();
+}
+
+searchStatus.querySelector('.search-chip').addEventListener('click', () => {
+  clearSearch();
+  categoryButtons[0]?.focus(); // 焦點回到「全部」，鍵盤使用者不會迷路
+});
+emptyState.querySelector('.empty-reset').addEventListener('click', () => {
+  clearSearch();
+  categoryButtons[0]?.focus();
+});
+
 function filterFaqs() {
-  const query = searchInput.value.trim().toLowerCase();
+  const rawQuery = searchInput.value.trim();
+  const query = rawQuery.toLowerCase();
+
+  // 搜尋標籤：有搜尋才顯示
+  searchStatus.hidden = !rawQuery;
+  searchChipText.textContent = rawQuery;
+
+  // 4. 熱門搜尋：目前選中的那顆變色
+  document.querySelectorAll('.quick-search').forEach((button) => {
+    const isOn = !!rawQuery && button.dataset.search === rawQuery;
+    button.classList.toggle('is-active', isOn);
+    button.setAttribute('aria-pressed', String(isOn));
+  });
+
   let visibleCount = 0;
   faqItems.forEach((item) => {
     const matchesCategory = activeCategory === 'all' || item.dataset.category === activeCategory;
@@ -477,7 +614,14 @@ function scrollToFaq() {
   document.querySelector('#faq').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-searchInput.addEventListener('input', filterFaqs);
+// 頂部搜尋列是「全站搜尋」：開始搜尋時分類自動回到「全部」，避免只在某個分類裡找
+function searchAllCategories() {
+  if (searchInput.value.trim() && activeCategory !== 'all') setCategory('all');
+}
+searchInput.addEventListener('input', () => {
+  searchAllCategories();
+  filterFaqs();
+});
 searchInput.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
     event.preventDefault();
@@ -487,8 +631,14 @@ searchInput.addEventListener('keydown', (event) => {
 });
 document.querySelectorAll('.quick-search').forEach((button) => {
   button.addEventListener('click', () => {
+    // 4. 再點一次已選中的熱門搜尋 → 取消搜尋（像開關一樣）
+    if (searchInput.value.trim() === button.dataset.search) {
+      clearSearch();
+      return;
+    }
     searchInput.value = button.dataset.search;
     searchInput.focus();
+    searchAllCategories();
     filterFaqs();
     scrollToFaq();
   });
